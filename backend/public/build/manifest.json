@@ -1,0 +1,20 @@
+{
+  "backend/resources/css/app.css": {
+    "file": "assets/app-upk3p-kM.css",
+    "src": "backend/resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "frontend/src/main.js": {
+    "file": "assets/main-B8NBh7UN.js",
+    "name": "main",
+    "src": "frontend/src/main.js",
+    "isEntry": true,
+    "css": [
+      "assets/main-DbgcMex8.css"
+    ]
+  }
+}
