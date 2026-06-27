@@ -74,7 +74,9 @@ const ProductCard = {
     emits: ['cart', 'wish'],
     template: `
         <article class="product-card">
-            <img :src="product.image_url || product.image" :alt="product.name">
+            <div class="product-image-wrap">
+                <img :src="product.image_url || product.image" :alt="product.name">
+            </div>
             <div class="product-body">
                 <p class="eyebrow">{{ product.category }}</p>
                 <h3>{{ product.name }}</h3>
@@ -101,6 +103,28 @@ const HomePage = {
         const products = ref([]);
         const categories = ref([]);
         const message = ref('');
+        const reasons = [
+            {
+                icon: 'bean',
+                title: 'High-quality ingredients',
+                copy: 'Coffee beans are roasted in small batches for a warm, rounded cup every time.',
+            },
+            {
+                icon: 'barista',
+                title: 'Professional baristas',
+                copy: 'Every drink is prepared with steady hands, clean technique, and a little theatre.',
+            },
+            {
+                icon: 'heart',
+                title: 'Friendly atmosphere',
+                copy: 'A calm place for first dates, morning focus, and long conversations over coffee.',
+            },
+        ];
+        const blends = [
+            { origin: 'Guatemala', profile: 'Light roast, citrus notes' },
+            { origin: 'Brazil', profile: 'Dark roast, nutty notes' },
+            { origin: 'Ethiopia', profile: 'Floral aroma, honey finish' },
+        ];
 
         async function load() {
             const [categoryResponse, productResponse] = await Promise.all([
@@ -133,43 +157,47 @@ const HomePage = {
             message.value = apiError(error, 'Could not load storefront data.');
         });
 
-        return { auth, products, categories, message, addToCart, addToWishlist };
+        return { auth, products, categories, message, reasons, blends, addToCart, addToWishlist };
     },
     template: `
-        <section class="hero">
-            <div>
-                <p class="eyebrow">Shop System</p>
-                <h1>Simple shopping with a real Laravel backend</h1>
-                <p class="lead">Browse products, save favorites, manage a cart, and checkout with customer auth.</p>
+        <section class="coffee-hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Ararat Coffee</p>
+                <h1>Charged with energy. Inspired by Ararat</h1>
+                <p class="lead">Mountain calm, fresh espresso, and comfort in every cup.</p>
                 <div class="inline-actions">
-                    <RouterLink class="solid-button" to="/products">Browse Products</RouterLink>
-                    <RouterLink v-if="!auth.loggedIn" class="ghost-button" to="/login">Login</RouterLink>
+                    <RouterLink class="solid-button" to="/products">Order now</RouterLink>
+                    <RouterLink v-if="!auth.loggedIn" class="ghost-button hero-login" to="/login">Login</RouterLink>
                 </div>
             </div>
-            <aside class="hero-panel">
-                <strong>{{ products.length }}</strong>
-                <span>Featured products loaded from the API</span>
-            </aside>
+            <div class="hero-cup" aria-hidden="true"></div>
         </section>
 
         <p v-if="message" class="notice">{{ message }}</p>
 
-        <section class="section-block">
-            <div class="section-head">
-                <h2>Categories</h2>
-                <RouterLink to="/products">See all</RouterLink>
-            </div>
-            <div class="chip-row">
-                <span v-for="category in categories" :key="category.id" class="chip">{{ category.name }}</span>
+        <section class="why-section">
+            <h2>Why choose us?</h2>
+            <div class="reason-grid">
+                <article v-for="reason in reasons" :key="reason.title" class="reason-card">
+                    <span class="reason-icon" :class="reason.icon" aria-hidden="true"></span>
+                    <div>
+                        <h3>{{ reason.title }}</h3>
+                        <p>{{ reason.copy }}</p>
+                    </div>
+                </article>
             </div>
         </section>
 
-        <section class="section-block">
+        <section class="menu-section">
             <div class="section-head">
-                <h2>Featured Products</h2>
-                <RouterLink to="/products">Open catalog</RouterLink>
+                <h2>Our mission</h2>
+                <div class="menu-tabs">
+                    <RouterLink to="/products">Classics</RouterLink>
+                    <RouterLink to="/products">Seasonal</RouterLink>
+                    <RouterLink to="/products">Specialty</RouterLink>
+                </div>
             </div>
-            <div class="grid">
+            <div class="coffee-grid">
                 <ProductCard
                     v-for="product in products"
                     :key="product.id"
@@ -177,6 +205,26 @@ const HomePage = {
                     @cart="addToCart"
                     @wish="addToWishlist"
                 />
+            </div>
+        </section>
+
+        <section class="blend-section">
+            <h2>Our coffee blends</h2>
+            <div class="blend-list">
+                <article v-for="blend in blends" :key="blend.origin">
+                    <h3>{{ blend.origin }}</h3>
+                    <p>{{ blend.profile }}</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section-block category-strip" v-if="categories.length">
+            <div class="section-head">
+                <h2>Categories</h2>
+                <RouterLink to="/products">See all</RouterLink>
+            </div>
+            <div class="chip-row">
+                <span v-for="category in categories" :key="category.id" class="chip">{{ category.name }}</span>
             </div>
         </section>
     `,
@@ -562,7 +610,7 @@ const OrdersPage = {
             message.value = apiError(error, 'Could not load orders.');
         });
 
-        return { orders, message };
+        return { orders, message, money };
     },
     template: `
         <section class="page-head">
@@ -575,7 +623,7 @@ const OrdersPage = {
         <article v-for="order in orders" :key="order.id" class="list-row">
             <div>
                 <strong>{{ order.order_number }}</strong>
-                <p class="muted">{{ order.status }} - ${{ order.total }}</p>
+                <p class="muted">{{ order.status }} - {{ money(order.total) }}</p>
             </div>
         </article>
     `,
@@ -692,11 +740,11 @@ const App = {
     template: `
         <div class="app-shell">
             <header class="site-header">
-                <RouterLink class="brand" to="/">Shop System</RouterLink>
+                <RouterLink class="brand" to="/">Ararat</RouterLink>
                 <nav class="nav-links">
-                    <RouterLink to="/">Home</RouterLink>
-                    <RouterLink to="/about">About</RouterLink>
-                    <RouterLink to="/products">Products</RouterLink>
+                    <RouterLink to="/products">Menu</RouterLink>
+                    <RouterLink to="/about">About Us</RouterLink>
+                    <RouterLink to="/about">Contact</RouterLink>
                     <RouterLink v-if="auth.loggedIn" to="/wishlist">Wishlist</RouterLink>
                     <RouterLink v-if="auth.loggedIn" to="/cart">Cart</RouterLink>
                     <RouterLink v-if="auth.loggedIn" to="/orders">Orders</RouterLink>
@@ -705,6 +753,7 @@ const App = {
                     <RouterLink v-if="!auth.loggedIn" to="/register">Register</RouterLink>
                     <button v-if="auth.loggedIn" class="text-button" type="button" @click="signOut">Logout</button>
                 </nav>
+                <a class="phone-link" href="tel:+112545678">+1 125 456 78</a>
             </header>
             <main class="app-main">
                 <RouterView v-if="auth.ready" />

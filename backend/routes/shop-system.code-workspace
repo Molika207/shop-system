@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "shop-system",
+			"path": "../.."
+		},
+		{
+			"name": "frontend",
+			"path": "../../../Desktop/frontend"
+		}
+	],
+	"settings": {}
+}
